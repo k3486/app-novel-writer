@@ -1,0 +1,22 @@
+// テンプレート自身（app-template）を開くための設定。アプリには配られない（隣の devcontainer.json.jinja が優先されるため）。
+// アプリ用との違い: make setup をしない（テンプレートのままでは動かない。検査は ./scripts/check_template.sh で行う）
+{
+  "name": "app-template",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "remoteUser": "vscode",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "26" },
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+  // ホスト(WSL)側で実行: リポジトリの隣の .secrets/.env が無ければ空で作る（無いとコンテナが起動しない）
+  "initializeCommand": "mkdir -p \"${localWorkspaceFolder}/../.secrets\" && touch \"${localWorkspaceFolder}/../.secrets/.env\"",
+  // APIキーは環境変数としてだけ渡す（.secrets フォルダ自体はコンテナにマウントしない）
+  "runArgs": ["--env-file", "${localWorkspaceFolder}/../.secrets/.env"],
+  "containerEnv": {
+    "UV_PYTHON_PREFERENCE": "only-system"
+  },
+  // Claude Code のログイン情報は全リポジトリ共通の固定名ボリュームに保存（リポジトリを変えても再ログイン不要）
+  "mounts": ["source=claude-code-config,target=/home/vscode/.claude,type=volume"],
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude && curl -LsSf https://astral.sh/uv/0.13.7/install.sh | sh && (sudo mv /etc/apt/sources.list.d/yarn.list /etc/apt/sources.list.d/yarn.list.disabled 2>/dev/null || true) && npx -y playwright install --with-deps chrome",
+  "forwardPorts": [8000, 5173]
+}

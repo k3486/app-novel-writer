@@ -1,0 +1,49 @@
+# Copier のテンプレート設定。ファイルの分類はここが正（CLAUDE.md の「ファイルを足す・変えるとき」を参照）。
+#
+# 分類
+#   共通（更新で追従）     : 下の2つに載っていないファイル
+#                           例 .claude/ .devcontainer/ Makefile .env.example .gitignore backend/CLAUDE.md frontend/CLAUDE.md
+#                              backend/pyproject.toml frontend/package.json lint・型・ビルドの設定
+#   アプリ固有（作成時のみ）: _skip_if_exists に載せる（アプリの中身。更新では触らない）
+#   テンプレート専用（配らない）: _exclude に載せる
+# 名前（app_name）を含むファイルは *.jinja にして {{ app_name }} を使う。
+# 同名の素のファイルが隣にあると素のほうは無視される（README.md と CLAUDE.md はテンプレート自身用）。
+
+_min_copier_version: "9.0.0"
+
+app_name:
+  type: str
+  help: アプリ名（小文字・数字・ハイフン。例 ai-news-dashboard）
+  validator: >-
+    {% if not (app_name | regex_search('^[a-z][a-z0-9]*(-[a-z0-9]+)*$')) %}
+    小文字・数字・ハイフンで入力してください（例 ai-news-dashboard）
+    {% endif %}
+
+# テンプレート専用。指定すると Copier の既定の除外を置き換えるため、既定の分も書く
+_exclude:
+  - copier.yml
+  - "~*"
+  - "*.py[co]"
+  - __pycache__
+  - .git
+  - .DS_Store
+  - .svn
+  - /scripts
+  - "/.steering/2*"
+  - "/ideas/2*"
+  - /.github/workflows/template-check.yml
+
+# アプリ固有。既にあれば作らない（更新でも触らない）
+_skip_if_exists:
+  - /README.md
+  - /docs/**
+  - /backend/app/**
+  - /backend/tests/**
+  - /backend/uv.lock
+  - /frontend/src/**
+  - /frontend/public/**
+  - /frontend/index.html
+  - /frontend/components.json
+  - /frontend/package-lock.json
+  - /.steering/history.md
+  - /data/**

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# コミット前の秘密の混入検査（gitleaks）。ステージした内容だけを調べる。
+# make setup が git の core.hooksPath をこのフォルダに向けて有効にする（テンプレートから配られる共通ファイル）。
+#   1 回だけ飛ばす: git commit --no-verify（本当に秘密でないと確かめたときだけ）
+#   誤検知を今後も無視する: 出力の Fingerprint の行を .gitleaksignore に足してコミットする
+set -euo pipefail
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks が無いため止めた。Dev Container を作り直す（Rebuild Container）と入る" >&2
+  echo "           （手で入れるなら .devcontainer/install-gitleaks.sh）" >&2
+  exit 1
+fi
+
+# 公式の pre-commit 定義（gitleaks の .pre-commit-hooks.yaml）と同じ指定。--redact で秘密の値は画面に出さない
+if ! gitleaks git --pre-commit --redact --staged --verbose --no-banner; then
+  echo "pre-commit: 秘密らしい文字列が見つかったためコミットを止めた（上の File・Line を確認）" >&2
+  echo "           本物なら取り除き、その鍵は漏れたものとして無効にする。誤検知なら Fingerprint を .gitleaksignore に足す" >&2
+  exit 1
+fi
