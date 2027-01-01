@@ -1,0 +1,18 @@
+{
+  "name": "app-novel-writer-textlint",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "小説の本文を機械的に校正する textlint の設定（make lint-novel から使う）",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "textlint": "^16.2.6",
+    "textlint-filter-rule-comments": "^1.3.0",
+    "textlint-rule-ja-no-mixed-period": "^4.0.0",
+    "textlint-rule-ja-no-orthographic-variants": "^2.0.3",
+    "textlint-rule-preset-japanese": "^10.1.0",
+    "textlint-rule-prh": "^6.1.1"
+  }
+}

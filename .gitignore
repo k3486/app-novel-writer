@@ -30,3 +30,6 @@ data/*.db*
 
 # Playwright MCP の出力
 .playwright-mcp/
+
+# 小説の下書き（品質ゲートを通るまで公開しない。通ったら episodes/ へ移す）
+novels/*/drafts/

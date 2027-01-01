@@ -27,6 +27,15 @@
 - 書体は `@fontsource/noto-serif-jp`（400・600）を同梱し、外部 CDN は使わない。文字の範囲ごとに分割されていて、表示に使う分だけ読み込まれる（本文の1画面でおよそ30ファイル・1MB 前後、以後はキャッシュ）。一覧の表紙は画像でなく CSS の縦書きで描く（`common.tsx` の `BookCover`）
 - UI は Tailwind v4 ＋ shadcn/ui（`src/components/ui/`）
 
+## 執筆（ワークフロー型）
+- ルールは `novels/WRITER.md`（執筆時の `CLAUDE.md` 相当）と `novels/_shared/`（記法・採点基準・共通の表記ゆれ辞書 `prh.yml`）。開発用の `CLAUDE.md` は執筆に持ち込まない
+- 統括（メイン）がスキルを実行し、役割（`.claude/agents/novel-*.md`）に作業を任せる。サブエージェントは別のサブエージェントを呼べないため、起動・採点の集計・公開は統括が行う
+  - スキル: `/novel-new`（新作の立ち上げ。手動のみ）・`/novel-run`（1話を書いて公開）・`/novel-feedback`（感想の取り込み）
+  - 役割: `novel-lore`（原作者。作風ガイドと「原作者」観点の採点）・`novel-setting`・`novel-plotter`・`novel-writer`（本文）・`novel-reviewer-consistency`・`novel-reviewer-prose`。役割は `omitClaudeMd: true` で開発用ルールを読まない。校正役は読み取り専用
+- 1話の流れ: プロット → 下書き（`novels/<slug>/drafts/`、git 管理外）→ textlint → 3観点の校正（並行）→ 修正（最大2回）→ 全観点 4 以上なら `episodes/` へ公開、未達なら `logs/` に持ち越しを記録
+- textlint は `textlint/`（`node textlint/run.mjs <slug>`）。共通辞書と小説ごとの辞書（`novels/<slug>/prh.yml`）を合わせた設定を毎回作る。会話の文体混在・ら抜き・文長などは小説向けに緩めてある（設定は `run.mjs`）
+- 原稿の形式は `docs/spec.md`。閲覧画面が読めない形式のファイルは、パスつきのエラーで `make test` が止まる
+
 ## 決めた理由
 | 決定 | 理由 |
 |---|---|
@@ -41,4 +50,7 @@
 | 配備先は当面ローカル | 軌道に乗ってから AWS を判断する。静的ファイルだけで動く作りにして移しやすくする |
 | ハッシュ方式のルーティング | S3 などの静的配備で、サーバー側の転送設定を要らなくするため |
 | 原稿を全部バンドルに含める | 読むだけ・個人用で最も単純。話が増えて重くなったら小説ごとの遅延読み込み（`import.meta.glob` を eager にしない）へ変える |
+| 役割ごとに `omitClaudeMd` | 開発用ルール（「上司」「PR」など）が小説の本文・設定に混ざるのを防ぐ |
+| 下書きは `drafts/`（git 管理外） | 未達の本文が公開用の場所に残らず、二重公開も防げる |
+| textlint を `make lint` に入れない | 小説の文体指摘でコードの検証が止まらないようにする（執筆の途中で統括が呼ぶ） |
 | DB は使わない | 原稿・設定は Git の Markdown が正本。読むだけなのでビルド時に取り込めば足りる |
