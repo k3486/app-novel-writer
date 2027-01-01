@@ -1,5 +1,5 @@
 # 小説自動執筆＋閲覧 Web アプリ
-状態: 採用（→ .steering/20270101-app-foundation。M2 以降は段階ごとに steering を作る）
+状態: 採用（M1 → .steering/20270101-app-foundation、M2 → .steering/20270101-viewer-screens。M3 以降は段階ごとに steering を作る）
 
 ## 背景
 - Claude Code を定期実行して日本語の二次創作小説を書かせ、複数の小説を1つの Web アプリで読みたい
