@@ -12,6 +12,8 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    // 小説の原稿（リポジトリ直下の novels/）をビルド時に取り込むため、1つ上の階層を許可
+    fs: { allow: ['..'] },
     // /api はバックエンド(FastAPI)へ転送。同一オリジンになるので CORS 不要
     proxy: { '/api': 'http://localhost:8000' },
   },

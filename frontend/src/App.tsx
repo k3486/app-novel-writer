@@ -1,40 +1,34 @@
-import { useEffect, useState } from 'react'
+import { HashRouter, Route, Routes } from 'react-router'
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { apiGet } from '@/lib/api'
+import { Layout } from '@/features/novels/Layout'
+import { NotFound } from '@/features/novels/common'
+import { Logs } from '@/features/novels/pages/Logs'
+import { Materials } from '@/features/novels/pages/Materials'
+import { NovelList } from '@/features/novels/pages/NovelList'
+import { NovelTop } from '@/features/novels/pages/NovelTop'
+import { Reader } from '@/features/novels/pages/Reader'
 
-type Health = { status: string; database: string }
-
-export default function App() {
-  const [health, setHealth] = useState<Health | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    apiGet<Health>('/health', { signal: controller.signal })
-      .then(setHealth)
-      .catch((e: unknown) => {
-        if (!controller.signal.aborted) setError(String(e))
-      })
-    return () => controller.abort()
-  }, [])
-
+/** 画面の対応表（パスは docs/spec.md にも書く）。テストでは MemoryRouter の中に置く */
+export function AppRoutes() {
   return (
-    <main className="flex min-h-svh items-center justify-center p-6">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>app-novel-writer</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {error && <p className="text-destructive">API: {error}</p>}
-          {!error && !health && <p className="text-muted-foreground">loading…</p>}
-          {health && (
-            <p>
-              API: <span data-testid="health-status">{health.status}</span> / DB: {health.database}
-            </p>
-          )}
-        </CardContent>
-      </Card>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<NovelList />} />
+        <Route path="novels/:slug" element={<NovelTop />} />
+        <Route path="novels/:slug/episodes/:n" element={<Reader />} />
+        <Route path="novels/:slug/materials" element={<Materials />} />
+        <Route path="novels/:slug/logs" element={<Logs />} />
+        <Route path="*" element={<NotFound what="ページ" />} />
+      </Route>
+    </Routes>
+  )
+}
+
+// 静的ファイルだけで配備できるよう、ハッシュ方式（#/...）のルーティングにする
+export default function App() {
+  return (
+    <HashRouter>
+      <AppRoutes />
+    </HashRouter>
   )
 }
