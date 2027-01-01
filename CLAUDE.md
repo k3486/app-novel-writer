@@ -19,6 +19,7 @@ frontend: Vite, React 19, TypeScript, Tailwind CSS v4, shadcn/ui, oxlint, Pretti
 コマンドは必ず Makefile 経由: `make setup`（依存関係）・`make dev`（API:8000 と画面:5173）・
 `make lint`（lint・整形・型）・`make test`（pytest ＋ Vitest）・`make format`（自動整形）。
 完了条件は `make lint && make test` が通ること（画面の変更は `make dev` 中に Playwright MCP でも確認）。
+小説の機械校正（textlint）: `make setup-novel`（初回）・`make lint-novel N=<slug>`（`make lint` には含めない）。
 アプリ固有の make コマンドは `Makefile` を直接編集せず `app.mk` に書く（`Makefile` はテンプレートの更新で書き換わり、衝突する。`app.mk` は `Makefile` が読み込む）。
 既に `Makefile` に足していたら、その部分を `app.mk` へ移し、`Makefile` はテンプレートのままに戻す。
 
