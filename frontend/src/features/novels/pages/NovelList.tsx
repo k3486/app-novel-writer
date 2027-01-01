@@ -7,7 +7,7 @@ import { latestDate } from '../parse'
 export function NovelList() {
   return (
     <section aria-labelledby="list-title">
-      <PageTitle eyebrow="LIBRARY">
+      <PageTitle eyebrow="NOVELS">
         <span id="list-title">小説一覧</span>
       </PageTitle>
       {novels.length === 0 ? (
