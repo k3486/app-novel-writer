@@ -1,30 +1,43 @@
-# app-template（テンプレート自身）
+# app-novel-writer
 
-このリポジトリは Copier のテンプレート。アプリは `uvx copier copy` で作り、テンプレートの改善は各アプリで `copier update` して取り込む。
-アプリに配られるのは `*.jinja` と素のファイル（下の分類による）。このファイルと `README.md` は、`CLAUDE.md.jinja` と `README.md.jinja`
-が隣にあるためアプリには配られない（Copier は同名の `.jinja` があると素のファイルを無視する）。
-働き方のルールは `.claude/rules/working-rules.md`（アプリにも届く）。
+FastAPI（backend/）＋ React（frontend/）＋ SQLite の個人用 Web アプリ。
+Claude Code が定期的に書く日本語の二次創作小説（`novels/`）を、読むだけの静的サイトで読む（要件は `docs/requirements.md`）。
+**小説の執筆（`/novel-*` スキル・定期実行）のときは、このファイルと開発用ルールではなく `novels/WRITER.md` に従う。**
+働き方のルール（コミュニケーション・基本原則・ワークフロー等）は `.claude/rules/working-rules.md`（常に読み込まれる）。
 
 ## 最初に読む
 1. `/steering-resume` で `.steering/history.md` と最新の `tasklist.md` を読み、続きから再開する
-2. 作り方・更新の手順は `README.md`、アプリに配られる `CLAUDE.md` の中身は `CLAUDE.md.jinja`
-3. 記録（作業記録・案）を作る前に `.steering/README.md`・`ideas/README.md` の見本を読む
+2. 要件・前提（配備先・月額上限など）は `docs/requirements.md`（無ければ `/requirements` で作る）、現在の仕様は `docs/spec.md`、構成は `docs/architecture.md`
+3. 詳細規約は `backend/CLAUDE.md`、`frontend/CLAUDE.md`
+4. 記録（作業記録・案）を作る前に `.steering/README.md`・`ideas/README.md` の見本を読む
 
-## ファイルを足す・変えるとき（必ず守る）
-1. **3種類のどれか決める**（一覧は `copier.yml` のコメント）
-   - 共通: アプリが更新で追従する（`.claude/`、`Makefile`、lint 設定、`.devcontainer/` など）
-   - アプリ固有: 作成時だけ配る。更新では触らない（`copier.yml` の `_skip_if_exists`。`docs/`、`backend/app`、`frontend/src` など）
-   - テンプレート専用: 配らない（`copier.yml` の `_exclude`。`scripts/`、`.steering/` と `ideas/` の記録）
-2. **アプリ名を含むなら `.jinja` にして `{{ app_name }}` を使う**。素のファイルを並べると無視される
-3. **ファイルを消すと、更新でアプリからも消える**（アプリで手を加えていても警告なし）。消すのは慎重に、タグ付けのときに明記する
-4. **改善をアプリに届けるには版のタグ（`vX.Y.Z`）を付ける**。コミットだけでは届かない。タグの push は指示があるときだけ
+## 技術スタック・コマンド
+backend: Python 3.12, FastAPI, SQLModel(SQLite), pydantic-settings, uv, ruff, mypy, pytest。
+frontend: Vite, React 19, TypeScript, Tailwind CSS v4, shadcn/ui, oxlint, Prettier, Vitest。
+開発環境: Dev Container（Node 26 / Claude Code）、Playwright 用 Chrome。
 
-## 確認
-- `.jinja` があるため、このリポジトリのままでは `make lint` `make test` は動かない
-- 完了条件は `./scripts/check_template.sh` が通ること。試しにアプリを生成し、名前の取り残し検索と `make setup && make lint && make test` を行う
-- アプリに配られる `/verify`・`/steering-close` が求める `make lint && make test` は、このリポジトリでは `./scripts/check_template.sh` に読み替える
-- 更新の確認は、生成したアプリでテンプレートの新しい版に `copier update` を実行して行う（README の手順）
+コマンドは必ず Makefile 経由: `make setup`（依存関係）・`make dev`（API:8000 と画面:5173）・
+`make lint`（lint・整形・型）・`make test`（pytest ＋ Vitest）・`make format`（自動整形）。
+完了条件は `make lint && make test` が通ること（画面の変更は `make dev` 中に Playwright MCP でも確認）。
+アプリ固有の make コマンドは `Makefile` を直接編集せず `app.mk` に書く（`Makefile` はテンプレートの更新で書き換わり、衝突する。`app.mk` は `Makefile` が読み込む）。
+既に `Makefile` に足していたら、その部分を `app.mk` へ移し、`Makefile` はテンプレートのままに戻す。
 
-## コマンド・環境
-- コミットと、`git push`・タグの push などリモート操作は、ユーザーの指示があるときだけ行う
-- Copier は `uvx copier ...` で実行する（インストール不要）
+## ディレクトリ構造
+```
+backend/        FastAPI。層は api → services → models/db（逆向きの import 禁止）
+frontend/       React。API は /api/*（Vite が :8000 へ転送）
+data/           SQLite の置き場（git 管理外）
+docs/ ideas/ .steering/   現在の仕様 / 実装案 / 作業記録
+.claude/ .devcontainer/   Claude Code の設定・hook・スキル / 開発コンテナ
+```
+各フォルダの中の決まりは `backend/CLAUDE.md`・`frontend/CLAUDE.md`。
+
+## テンプレートの更新
+このアプリはテンプレートから Copier で作られている。テンプレートの改善は `copier update`（変更を全部コミットしてから）で取り込む。
+更新後は `make lock`（lockfile を依存の一覧に合わせる）→ `make setup` → `/verify` → lockfile もコミット。衝突の印（行頭に `<` が7個並ぶ行）が残っていないか確認する。
+詳しい手順は `.claude/README.md` の「テンプレートの更新」。
+
+## このプロジェクト固有の注意
+- API キーは `../.secrets/.env`（コンテナに環境変数として渡される）。必要なキーは `.env.example`
+- ファイル編集後は hook で ruff format / prettier が自動で走る
+- コミット前に gitleaks がステージした内容の秘密を検査する（`.githooks/pre-commit`）。止まったら `--no-verify` で飛ばさず、内容を上司に報告する

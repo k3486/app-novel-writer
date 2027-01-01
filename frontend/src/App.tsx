@@ -23,7 +23,7 @@ export default function App() {
     <main className="flex min-h-svh items-center justify-center p-6">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>{{ app_name }}</CardTitle>
+          <CardTitle>app-novel-writer</CardTitle>
         </CardHeader>
         <CardContent>
           {error && <p className="text-destructive">API: {error}</p>}

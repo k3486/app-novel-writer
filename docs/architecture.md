@@ -29,3 +29,6 @@
 | oxlint | Vite の標準。ESLint より高速で設定が少ない |
 | 秘密情報は環境変数 | ローカル（.secrets/.env）と AWS（SSM Parameter Store）でコードを変えずに済む |
 | Alembic は未導入 | テーブルを初めて作るときに導入する |
+| 種類は Web 型＋ワークフロー型 | 閲覧は読むだけの静的サイト、執筆は Claude Code の定期実行（`docs/requirements.md`） |
+| 配備先は当面ローカル | 軌道に乗ってから AWS を判断する。静的ファイルだけで動く作りにして移しやすくする |
+| DB は使わない | 原稿・設定は Git の Markdown が正本。読むだけなのでビルド時に取り込めば足りる |

@@ -34,7 +34,7 @@ wheels = [
 ]
 
 [[package]]
-name = "{{ app_name }}"
+name = "app-novel-writer"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

@@ -23,6 +23,6 @@
 | 名前 | 既定値 | 内容 |
 |---|---|---|
 | `DATABASE_URL` | `sqlite:///<リポジトリ>/data/app.db` | DB の接続先 |
-| `APP_NAME` | `{{ app_name }}` | API のタイトル |
+| `APP_NAME` | `app-novel-writer` | API のタイトル |
 | `ANTHROPIC_API_KEY` | なし | Anthropic の API キー。空でなければこちらを優先して使う |
 | `OPENAI_API_KEY` | なし | OpenAI の API キー。Anthropic のキーが空のときに使う |

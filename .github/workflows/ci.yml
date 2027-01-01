@@ -1,4 +1,4 @@
-{% raw %}# アプリの CI（自動検査）。PR と main への push で、秘密の混入検査 → make setup / lint / test を行う。
+# アプリの CI（自動検査）。PR と main への push で、秘密の混入検査 → make setup / lint / test を行う。
 # テンプレートから配られる共通ファイル（copier update で追従する）。無料分数の節約のため、
 # 文書だけの変更では動かさず、同じ PR・ブランチの古い実行は打ち切る。
 name: ci
@@ -58,4 +58,3 @@ jobs:
       - run: make setup
       - run: make lint
       - run: make test
-{% endraw %}
